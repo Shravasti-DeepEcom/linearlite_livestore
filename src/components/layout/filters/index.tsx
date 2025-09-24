@@ -6,7 +6,7 @@ import { SortMenu } from '@/components/layout/filters/sort-menu'
 import { StatusFilter } from '@/components/layout/filters/status-filter'
 import { SearchBar } from '@/components/layout/search/search-bar'
 import { statusOptions } from '@/data/status-options'
-import { issueCount$, useFilterState } from '@/lib/livestore/queries'
+import { ticketCount$, useFilterState } from '@/lib/livestore/queries'
 import { Status } from '@/types/status'
 import { useStore } from '@livestore/react'
 import React from 'react'
@@ -24,7 +24,7 @@ export const Filters = ({
   search?: boolean
 }) => {
   const { store } = useStore()
-  const totalCount = store.useQuery(issueCount$)
+  const totalCount = store.useQuery(ticketCount$)
   const [filterState] = useFilterState()
 
   return (

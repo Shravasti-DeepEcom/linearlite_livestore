@@ -47,6 +47,7 @@ export const Provider = ({ children }: { children: React.ReactNode }) => {
       }
     }
     window.addEventListener('keydown', handleKeyDown)
+    console.log('here in provider', schema, renderBootStatus, showMenu, newIssueModalStatus, adapter)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [navigate])
 

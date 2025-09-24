@@ -6,12 +6,12 @@ import { events } from '@/lib/livestore/schema'
 import { Priority } from '@/types/priority'
 import { Status } from '@/types/status'
 import { generateKeyBetween } from 'fractional-indexing'
-import { highestIssueId$, highestKanbanOrder$, issueCount$ } from './queries'
+import { highestKanbanOrder$, ticketCount$, highestTicketId$ } from './queries'
 
 export const seed = (store: Store, count: number) => {
   try {
-    const existingCount = store.query(issueCount$)
-    const highestId = store.query(highestIssueId$)
+    const existingCount = store.query(ticketCount$)
+    const highestId = store.query(highestTicketId$)
     const highestKanbanOrder = store.query(highestKanbanOrder$)
     if (existingCount >= count) return
     count -= existingCount
@@ -28,7 +28,7 @@ function* createIssues(
   numTasks: number,
   highestId?: number,
   highestKanbanOrder?: string,
-): Generator<typeof events.createIssueWithDescription.Event> {
+): Generator<typeof events.createTicketWithConcern.Event> {
   if (!highestId) highestId = 0
   let kanbanorder = highestKanbanOrder ?? 'a1'
 
@@ -46,16 +46,23 @@ function* createIssues(
   for (let i = 0; i < numTasks; i++) {
     kanbanorder = generateKeyBetween(kanbanorder, undefined)
     const [title, description] = generateText()
-    const issue = events.createIssueWithDescription({
-      id: (highestId += 1),
+    const issue = events.createTicketWithConcern({
+      ticketid: (highestId += 1),
       creator: 'John Doe',
-      title,
-      created: new Date(now - (numTasks - i) * 5 * ONE_DAY),
-      modified: new Date(now - (numTasks - i) * 2 * ONE_DAY),
+      concern: getRandomItem(contextPhrases),
+      created_at: new Date(now - (numTasks - i) * 5 * ONE_DAY),
+      updated_at: new Date(now - (numTasks - i) * 2 * ONE_DAY),
       status: getRandomItem(statuses),
       priority: getRandomItem(priorities),
       kanbanorder,
-      description,
+      date: new Date(now - (numTasks - i) * 5 * ONE_DAY),
+      response: {
+        created_at: new Date(now - (numTasks - i) * 5 * ONE_DAY),
+        creator: 'shravasti',
+        text: getRandomItem(featurePhrases),
+      },
+      marketplace: '',
+      ticket_issue_category: getRandomItem(purposePhrases),
     })
     yield issue
   }

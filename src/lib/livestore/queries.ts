@@ -30,18 +30,18 @@ export const useDebouncedScrollState = (id: string, { debounce = 100 }: { deboun
 
 export const useFrontendState = () => useClientDocument(tables.frontendState)
 
-export const issueCount$ = queryDb(tables.issue.count().where({ deleted: null }), { label: 'global.issueCount' })
-export const highestIssueId$ = queryDb(
-  tables.issue
-    .select('id')
-    .orderBy('id', 'desc')
+export const ticketCount$ = queryDb(tables.ticket.count(), { label: 'global.issueCount' })
+export const highestTicketId$ = queryDb(
+  tables.ticket
+    .select('ticketid')
+    .orderBy('ticketid', 'desc')
     .first({ fallback: () => 0 }),
   {
     label: 'global.highestIssueId',
   },
 )
 export const highestKanbanOrder$ = queryDb(
-  tables.issue
+  tables.ticket
     .select('kanbanorder')
     .orderBy('kanbanorder', 'desc')
     .first({ fallback: () => 'a1' }),

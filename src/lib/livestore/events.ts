@@ -2,99 +2,75 @@ import { Priority } from '@/types/priority'
 import { Status } from '@/types/status'
 import { Events, Schema } from '@livestore/livestore'
 
-export const createIssueWithDescription = Events.synced({
-  name: 'v1.CreateIssueWithDescription',
+export const createTicketWithConcern = Events.synced({
+  name: 'v1.CreateTicketWithConcern',
   schema: Schema.Struct({
-    id: Schema.Number,
-    title: Schema.String,
+    ticketid: Schema.Number,
+    concern: Schema.String,
     priority: Priority,
     status: Status,
-    created: Schema.DateFromNumber,
-    modified: Schema.DateFromNumber,
+    created_at: Schema.DateFromNumber,
+    updated_at: Schema.DateFromNumber,
+    ticket_issue_category: Schema.String,
+    creator: Schema.String,
+    response: Schema.Struct({
+      creator: Schema.String,
+      created_at: Schema.DateFromNumber,
+      text: Schema.String,
+    }),
+    date: Schema.DateFromNumber,
+    marketplace: Schema.String,
     kanbanorder: Schema.String,
-    description: Schema.String,
-    creator: Schema.String,
   }),
 })
 
-export const createComment = Events.synced({
-  name: 'v1.CreateComment',
+export const updateTicket = Events.synced({
+  name: 'v1.UpdateTicket',
   schema: Schema.Struct({
-    id: Schema.String,
-    body: Schema.String,
-    issueId: Schema.Number,
-    created: Schema.DateFromNumber,
-    creator: Schema.String,
-  }),
-})
-
-export const deleteIssue = Events.synced({
-  name: 'v1.DeleteIssue',
-  schema: Schema.Struct({ id: Schema.Number, deleted: Schema.DateFromNumber }),
-})
-
-export const deleteDescription = Events.synced({
-  name: 'v1.DeleteDescription',
-  schema: Schema.Struct({ id: Schema.Number, deleted: Schema.DateFromNumber }),
-})
-
-export const deleteComment = Events.synced({
-  name: 'v1.DeleteComment',
-  schema: Schema.Struct({ id: Schema.String, deleted: Schema.DateFromNumber }),
-})
-
-export const deleteCommentsByIssueId = Events.synced({
-  name: 'v1.DeleteCommentsByIssueId',
-  schema: Schema.Struct({ issueId: Schema.Number, deleted: Schema.DateFromNumber }),
-})
-
-export const updateIssue = Events.synced({
-  name: 'v1.UpdateIssue',
-  schema: Schema.Struct({
-    id: Schema.Number,
-    title: Schema.String,
+    ticketid: Schema.Number,
+    concern: Schema.String,
     priority: Priority,
     status: Status,
-    modified: Schema.DateFromNumber,
+    response: Schema.Struct({
+      creator: Schema.String,
+      created_at: Schema.DateFromNumber,
+      text: Schema.String,
+    }),
+    ticket_issue_category: Schema.String,
+    updated_at: Schema.DateFromNumber,
+    marketplace: Schema.String,
   }),
 })
 
-export const updateIssueStatus = Events.synced({
-  name: 'v1.UpdateIssueStatus',
-  schema: Schema.Struct({ id: Schema.Number, status: Status, modified: Schema.DateFromNumber }),
+export const updateTicketStatus = Events.synced({
+  name: 'v1.UpdateTicketStatus',
+  schema: Schema.Struct({ ticketid: Schema.Number, status: Status, updated_at: Schema.DateFromNumber }),
 })
 
-export const updateIssueKanbanOrder = Events.synced({
-  name: 'v1.UpdateIssueKanbanOrder',
+export const moveTicket = Events.synced({
+  name: 'v1.MoveTicket',
   schema: Schema.Struct({
-    id: Schema.Number,
-    status: Status,
-    kanbanorder: Schema.String,
-    modified: Schema.DateFromNumber,
-  }),
-})
-
-export const updateIssueTitle = Events.synced({
-  name: 'v1.UpdateIssueTitle',
-  schema: Schema.Struct({ id: Schema.Number, title: Schema.String, modified: Schema.DateFromNumber }),
-})
-
-export const moveIssue = Events.synced({
-  name: 'v1.MoveIssue',
-  schema: Schema.Struct({
-    id: Schema.Number,
+    ticketid: Schema.Number,
     kanbanorder: Schema.String,
     status: Status,
-    modified: Schema.DateFromNumber,
+    updated_at: Schema.DateFromNumber,
   }),
 })
 
-export const updateIssuePriority = Events.synced({
-  name: 'v1.UpdateIssuePriority',
-  schema: Schema.Struct({ id: Schema.Number, priority: Priority, modified: Schema.DateFromNumber }),
+export const updateTicketPriority = Events.synced({
+  name: 'v1.UpdateTicketPriority',
+  schema: Schema.Struct({ ticketid: Schema.Number, priority: Priority, updated_at: Schema.DateFromNumber }),
 })
-
-export const updateDescription = Events.synced({
+export const updateTicketKanbanOrder = Events.synced({
+  name: 'v1.updateTicketKanbanOrder',
+  schema: Schema.Struct({
+    ticketid: Schema.Number,
+    status: Status,
+    kanbanorder: Schema.String,
+    updated_at: Schema.DateFromNumber,
+  }),
+})
+/* export const updateDescription = Events.synced({
   name: 'v1.UpdateDescription',
   schema: Schema.Struct({ id: Schema.Number, body: Schema.String }),
-})
+}) */

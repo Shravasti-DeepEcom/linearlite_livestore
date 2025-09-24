@@ -8,17 +8,16 @@ import { useStore } from '@livestore/react'
 import React from 'react'
 
 const filteredIssueIds$ = queryDb(
-  (get) =>
-    tables.issue
-      .select('id')
-      .where({ ...filterStateToWhere(get(filterState$)), deleted: null })
-      .orderBy(filterStateToOrderBy(get(filterState$))),
+  (get) => tables.ticket.select('ticketid'),
+  // .where({ ...filterStateToWhere(get(filterState$)) })
+  //.orderBy(filterStateToOrderBy(get(filterState$))),
   { label: 'List.visibleIssueIds' },
 )
 
 export const List = () => {
   const { store } = useStore()
   const filteredIssueIds = store.useQuery(filteredIssueIds$)
+  console.log('in filter list comp: ', filteredIssueIds$)
 
   return (
     <>

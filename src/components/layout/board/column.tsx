@@ -31,9 +31,9 @@ export const Column = ({ status, statusDetails }: { status: Status; statusDetail
 
   const filteredIssues$ = queryDb(
     (get) =>
-      tables.issue
+      tables.ticket
         .select()
-        .where({ priority: filterStateToWhere(get(filterState$))?.priority, status, deleted: null })
+        .where({ priority: filterStateToWhere(get(filterState$))?.priority, status })
         .orderBy('kanbanorder', 'desc'),
     { label: 'List.visibleIssues', deps: [status] },
   )
@@ -42,13 +42,13 @@ export const Column = ({ status, statusDetails }: { status: Status; statusDetail
   const getNewCanbanOrder = (targetId: string, dropPosition: DropPosition) => {
     const before = dropPosition !== 'after'
     const targetKanbanOrder = store.query(
-      tables.issue
+      tables.ticket
         .select('kanbanorder')
-        .where({ id: Number(targetId) })
+        .where({ ticketid: Number(targetId) })
         .first(),
     )
     const nearestKanbanOrder = store.query(
-      tables.issue
+      tables.ticket
         .select('kanbanorder')
         .where({
           status,
@@ -69,24 +69,30 @@ export const Column = ({ status, statusDetails }: { status: Status; statusDetail
     onReorder: (e: DroppableCollectionReorderEvent) => {
       const items = [...e.keys]
       const kanbanorder = getNewCanbanOrder(e.target.key as string, e.target.dropPosition)
-      store.commit(events.updateIssueKanbanOrder({ id: Number(items[0]), status, kanbanorder, modified: new Date() }))
+      store.commit(
+        events.updateTicketKanbanOrder({ ticketid: Number(items[0]), status, kanbanorder, updated_at: new Date() }),
+      )
     },
     onInsert: async (e) => {
       const items = await Promise.all(
         e.items.filter(isTextDropItem).map(async (item) => JSON.parse(await item.getText('text/plain')).toString()),
       )
       const kanbanorder = getNewCanbanOrder(e.target.key as string, e.target.dropPosition)
-      store.commit(events.updateIssueKanbanOrder({ id: Number(items[0]), status, kanbanorder, modified: new Date() }))
+      store.commit(
+        events.updateTicketKanbanOrder({ ticketid: Number(items[0]), status, kanbanorder, updated_at: new Date() }),
+      )
     },
     onRootDrop: async (e) => {
       const items = await Promise.all(
         e.items.filter(isTextDropItem).map(async (item) => JSON.parse(await item.getText('text/plain')).toString()),
       )
       const lowestKanbanOrder = store.query(
-        tables.issue.select('kanbanorder').where({ status }).orderBy('kanbanorder', 'asc').limit(1),
+        tables.ticket.select('kanbanorder').where({ status }).orderBy('kanbanorder', 'asc').limit(1),
       )[0]
       const kanbanorder = lowestKanbanOrder ? generateKeyBetween(null, lowestKanbanOrder) : 'a1'
-      store.commit(events.updateIssueKanbanOrder({ id: Number(items[0]), status, kanbanorder, modified: new Date() }))
+      store.commit(
+        events.updateTicketKanbanOrder({ ticketid: Number(items[0]), status, kanbanorder, updated_at: new Date() }),
+      )
     },
     renderDropIndicator: (target) => {
       return <DropIndicator target={target} className="h-1 mx-3.5 rounded-full bg-orange-500" />
@@ -126,8 +132,8 @@ export const Column = ({ status, statusDetails }: { status: Status; statusDetail
               >
                 {(issue) => (
                   <GridListItem
-                    textValue={issue.id.toString()}
-                    aria-label={`Issue ${issue.id}: ${issue.title}`}
+                    textValue={issue.ticketid.toString()}
+                    aria-label={`Issue ${issue.ticketid}: ${issue.ticket_issue_category}`}
                     className="group data-[dragging]:opacity-50 w-full px-2 focus:outline-none"
                   >
                     <Card issue={issue} />

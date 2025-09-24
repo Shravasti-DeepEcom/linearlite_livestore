@@ -24,7 +24,7 @@ export const Issue = () => {
   const id = Number(useParams().id ?? 0)
   const navigate = useNavigate()
   const { store } = useStore()
-  const issue = store.useQuery(queryDb(tables.issue.where({ id }).first(), { deps: [id] }))
+  const issue = store.useQuery(queryDb(tables.ticket.where({ ticketid: id }).first(), { deps: [id] }))
 
   const close = () => {
     if (window.history.length > 2) navigate(-1)
@@ -32,19 +32,19 @@ export const Issue = () => {
   }
 
   const handleChangeStatus = (status: Status) => {
-    store.commit(events.updateIssueStatus({ id: issue.id, status, modified: new Date() }))
+    store.commit(events.updateTicketStatus({ ticketid: issue.ticketid, status, updated_at: new Date() }))
   }
 
   const handleChangePriority = (priority: Priority) => {
-    store.commit(events.updateIssuePriority({ id: issue.id, priority, modified: new Date() }))
+    store.commit(events.updateTicketPriority({ ticketid: issue.ticketid, priority, updated_at: new Date() }))
   }
 
   const handleChangeDescription = (body: string) => {
-    store.commit(events.updateDescription({ id: issue.id, body }))
+    //store.commit(events.updateDescription({ id: issue.ticketid, body }))
   }
 
   const description = store.useQuery(
-    queryDb(tables.description.select('body').where({ id: issue.id }).first(), { deps: [issue.id] }),
+    queryDb(tables.ticket.select('response').where({ ticketid: issue.ticketid }).first(), { deps: [issue.ticketid] }),
   )
 
   return (
@@ -74,21 +74,23 @@ export const Issue = () => {
             <PriorityMenu showLabel priority={issue.priority} onPriorityChange={handleChangePriority} />
           </div>
           <div className="flex items-center gap-2">
-            <div className="text-neutral-500 dark:text-neutral-400 text-xs">{formatDate(new Date(issue.created))}</div>
+            <div className="text-neutral-500 dark:text-neutral-400 text-xs">
+              {formatDate(new Date(issue.created_at))}
+            </div>
             <Avatar name={issue.creator} />
           </div>
         </div>
         <div className="grow overflow-y-auto">
           <div className="p-4 lg:p-14 border-b border-neutral-200 dark:border-neutral-700">
             <TitleInput issue={issue} className="lg:mb-4" />
-            <DescriptionInput description={description} setDescription={handleChangeDescription} />
+            {/*  <DescriptionInput description={description} setDescription={handleChangeDescription} /> */}
           </div>
           <div className="p-4 lg:p-14">
             <h2 className="leading-none text-2xs uppercase font-medium tracking-wide text-neutral-400 mb-4">
               Comments
             </h2>
-            <CommentInput issueId={issue.id} />
-            <Comments issueId={issue.id} />
+            {/*   <CommentInput issueId={issue.id} />
+            <Comments issueId={issue.id} /> */}
           </div>
         </div>
         <div className="hidden lg:block w-64 py-16 px-8 border-l border-neutral-200 dark:border-neutral-700 space-y-px">
@@ -102,7 +104,7 @@ export const Issue = () => {
           </div>
           <div className="flex items-center h-8">
             <div className="w-16 shrink-0">Created:</div>
-            <div>{formatDate(new Date(issue.created))}</div>
+            <div>{formatDate(new Date(issue.created_at))}</div>
           </div>
           <div className="flex items-center h-8">
             <div className="w-14 shrink-0">Status:</div>

@@ -4,20 +4,24 @@ import { PriorityMenu } from '@/components/common/priority-menu'
 import { StatusMenu } from '@/components/common/status-menu'
 import { DescriptionInput } from '@/components/layout/issue/description-input'
 import { TitleInput } from '@/components/layout/issue/title-input'
-import { highestIssueId$, useFrontendState } from '@/lib/livestore/queries'
+import { ticketCount$, useFrontendState } from '@/lib/livestore/queries'
 import { events, tables } from '@/lib/livestore/schema'
 import { Priority } from '@/types/priority'
 import { Status } from '@/types/status'
 import { useStore } from '@livestore/react'
+import { uuid } from 'effect/FastCheck'
 import { generateKeyBetween } from 'fractional-indexing'
 import React from 'react'
 import { Button } from 'react-aria-components'
+import { highestTicketId$ } from '@/lib/livestore/queries'
 
 export const NewIssueModal = () => {
   const [frontendState] = useFrontendState()
   const { newIssueModalStatus, setNewIssueModalStatus } = React.useContext(NewIssueModalContext)!
   const [title, setTitle] = React.useState('')
   const [description, setDescription] = React.useState('')
+  const [response, setResponse] = React.useState('')
+  const [marketplace, setMarketplace] = React.useState('')
   const [priority, setPriority] = React.useState<Priority>(0)
   const { store } = useStore()
 
@@ -32,26 +36,42 @@ export const NewIssueModal = () => {
     if (!title) return
     const date = new Date()
     // TODO make this "merge safe"
-    const highestIssueId = store.query(highestIssueId$)
+    const highestIssueId = store.query(highestTicketId$)
     const highestKanbanOrder = store.query(
-      tables.issue
+      tables.ticket
         .select('kanbanorder')
         .where({ status: newIssueModalStatus === false ? 0 : (newIssueModalStatus as Status) })
         .orderBy('kanbanorder', 'desc')
         .first({ fallback: () => 'a1' }),
     )
     const kanbanorder = generateKeyBetween(highestKanbanOrder, null)
+    console.log(
+      'creating issue store commit: ',
+      highestIssueId,
+      title,
+      priority,
+      newIssueModalStatus,
+      date,
+      frontendState.user,
+      kanbanorder,
+      description,
+      response,
+      marketplace,
+    )
     store.commit(
-      events.createIssueWithDescription({
-        id: highestIssueId + 1,
-        title,
+      events.createTicketWithConcern({
+        ticketid: highestIssueId + 1,
+        concern: title,
         priority,
         status: newIssueModalStatus as Status,
-        modified: date,
-        created: date,
+        updated_at: date,
+        created_at: date,
         creator: frontendState.user,
         kanbanorder,
-        description,
+        ticket_issue_category: description,
+        response: { creator: 'shravasti', created_at: date, text: response },
+        marketplace,
+        date: date,
       }),
     )
     closeModal()
@@ -69,6 +89,8 @@ export const NewIssueModal = () => {
           setDescription={setDescription}
           className="focus:!bg-transparent -mt-2"
         />
+        <TitleInput title={response} setTitle={setResponse} className="focus:!bg-transparent" autoFocus />
+        <TitleInput title={marketplace} setTitle={setMarketplace} className="focus:!bg-transparent" autoFocus />
         <div className="mt-2 flex gap-px w-full">
           <StatusMenu
             showLabel

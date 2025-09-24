@@ -38,8 +38,8 @@ export const filterStateToWhere = (filterState: FilterState) => {
     status: status ? { op: 'IN', value: status } : undefined,
     priority: priority ? { op: 'IN', value: priority } : undefined,
     // TODO treat query as `OR` in
-    title: query ? { op: 'LIKE', value: `%${query}%` } : undefined,
-  } satisfies QueryBuilder.WhereParams<typeof tables.issue>
+    ticket_issue_category: query ? { op: 'LIKE', value: `%${query}%` } : undefined,
+  } satisfies QueryBuilder.WhereParams<typeof tables.ticket>
 }
 
 export const filterStateToOrderBy = (filterState: FilterState) => [
